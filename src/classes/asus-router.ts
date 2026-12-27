@@ -27,6 +27,7 @@ import {
 import {
     guestNetworkRadioCount, guestNetworksTransformer, guestNetworkStateTransformer
 } from "../transformers/guest-networks-transformer";
+import type { Readable } from "node:stream";
 
 import {
     AsusDhcpLease, AsusEthernetPort, AsusFirmwareInfo, AsusPublicIpInfo, AsusWirelessChannel
@@ -49,6 +50,10 @@ interface GuestNetworkChange {
     previousReadAt: number;
     restartObserved: boolean;
     applyError?: unknown;
+}
+
+interface OoklaSpeedtestResultPayload {
+    ookla_speedtest_get_result?: unknown;
 }
 
 function isRetryableGuestRequestError(error: unknown): boolean {
@@ -367,14 +372,14 @@ export class AsusRouter extends AsusClient {
      *
      * @return {Promise<any>} A promise that resolves to the retrieved certificate data in a stream format.
      */
-    async getCertificate(): Promise<any> {
+    async getCertificate(): Promise<Readable> {
         const response = await this.customAxRequest({
             baseURL: this.url,
             url: '/cert_key.tar',
             method: 'GET',
             responseType: "stream"
         });
-        return response.data;
+        return response.data as Readable;
     }
 
     /**
@@ -440,10 +445,21 @@ export class AsusRouter extends AsusClient {
         let nRetrieveResultAttempts = 0;
         while (nRetrieveResultAttempts < 30) {
             nRetrieveResultAttempts++;
-            const data = await this.appGet<any, any>(AppGetPayloads.OoklaSpeedtestResult, (data: any) => data);
+            const data = await this.appGet<OoklaSpeedtestResultPayload, OoklaSpeedtestResultPayload>(
+                AppGetPayloads.OoklaSpeedtestResult,
+                (result) => result
+            );
             // The router may return a partial/invalid file while the test is still writing it.
-            const progress = data && Array.isArray(data.ookla_speedtest_get_result) ? data.ookla_speedtest_get_result : [];
-            const resultFound: AsusOoklaSpeedtestResult | undefined = progress.find((element: any) => element && element.type === 'result');
+            const progress: unknown[] = data && Array.isArray(data.ookla_speedtest_get_result)
+                ? data.ookla_speedtest_get_result
+                : [];
+            const resultFound: AsusOoklaSpeedtestResult | undefined = progress.find(
+                (element): element is AsusOoklaSpeedtestResult =>
+                    typeof element === 'object' &&
+                    element !== null &&
+                    'type' in element &&
+                    element.type === 'result'
+            );
             if (resultFound) {
                 return resultFound;
             }

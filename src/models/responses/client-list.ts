@@ -1,4 +1,4 @@
-interface ClientEntry {
+export interface ClientEntry {
     type: string;
     defaultType: string;
     name: string;
@@ -59,7 +59,7 @@ interface GetWClientList {
     };
 }
 
-interface ClientList {
+export interface ClientList {
     get_clientlist: GetClientList;
     get_wiredclientlist: GetWiredClientList;
     get_wclientlist: GetWClientList;

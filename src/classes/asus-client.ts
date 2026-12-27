@@ -81,7 +81,7 @@ export class AsusClient {
                 return result;
             }
         } catch (err) {
-            throw new Error(`failed to get ${payload}: ${err}`);
+            throw new Error(`failed to get ${payload}: ${err}`, { cause: err });
         }
     }
 

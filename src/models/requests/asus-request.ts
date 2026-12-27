@@ -1,3 +1,1 @@
-export interface AsusRequest {
-
-}
+export type AsusRequest = Record<string, unknown>;

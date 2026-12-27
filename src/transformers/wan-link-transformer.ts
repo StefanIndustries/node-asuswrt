@@ -1,7 +1,7 @@
 import { AsusWanLinkStatus } from "../models/asus-wan-link-status";
 
 export function wanLinkTransformer(wanLink: string): AsusWanLinkStatus {
-    const status: any = {};
+    const status: Record<string, string | number> = {};
     wanLink.split('\n').forEach(line => {
         if (line.includes('return') && line.includes('wanlink_')) {
             const key = line.substring(line.indexOf('_') + 1, line.indexOf('('));
@@ -13,5 +13,5 @@ export function wanLinkTransformer(wanLink: string): AsusWanLinkStatus {
             }
         }
     });
-    return status as AsusWanLinkStatus;
+    return status as unknown as AsusWanLinkStatus;
 }
