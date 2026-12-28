@@ -27,6 +27,7 @@
     "lib/**/*"
   ],
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.6",
     "eslint": "^10.14.0",
     "tsx": "^4.23.15",

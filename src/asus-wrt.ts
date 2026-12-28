@@ -4,6 +4,7 @@ import { AsusRouter } from "./classes/asus-router";
 import { AsusAccessPoint } from "./classes/asus-access-point";
 import { AsusClient } from "./classes/asus-client";
 import { Device, getCfgClientList } from "./models/responses/get-cfg-clientlist";
+import { ClientEntry, ClientList } from "./models/responses/client-list";
 import { AppGetPayloads } from "./models/requests/app-get-payloads";
 import * as https from "node:https";
 import { AsusConnectedDevice, ConnectionMethod } from "./models/asus-connected-device";
@@ -104,8 +105,8 @@ export class AsusWrt {
      *
      * @return {Promise<any>} A promise that resolves when the connected devices have been updated.
      */
-    public async updateConnectedDevices(): Promise<any> {
-        await this.mainClient!.appGet<ClientList, any>(AppGetPayloads.ClientList, (response) => {
+    public async updateConnectedDevices(): Promise<void> {
+        await this.mainClient!.appGet<ClientList, void>(AppGetPayloads.ClientList, (response) => {
             const allConnectedClients = response.get_clientlist;
             this.allClients.forEach((client) => {
                 client.connectedDevices = [];
@@ -132,7 +133,7 @@ export class AsusWrt {
                         return;
                     }
                     
-                    let connectionType: ConnectionMethod = 'wired';
+                    let connectionType: ConnectionMethod;
                     switch (parseInt(clientEntry.isWL)) {
                         case 0: connectionType = 'wired'; break;
                         case 1: connectionType = '2g'; break;
@@ -197,16 +198,20 @@ export class AsusWrt {
     }
     
     private validateAsusClient(clientEntry: ClientEntry): boolean {
-        return clientEntry &&
-            clientEntry.hasOwnProperty('dpiDevice') &&
-            clientEntry.hasOwnProperty('ip') &&
-            clientEntry.hasOwnProperty('ipMethod') &&
-            clientEntry.hasOwnProperty('mac') &&
-            clientEntry.hasOwnProperty('name') &&
-            clientEntry.hasOwnProperty('nickName') &&
-            clientEntry.hasOwnProperty('isOnline') &&
-            clientEntry.hasOwnProperty('rssi') &&
-            clientEntry.hasOwnProperty('vendor');
+        if (!clientEntry) {
+            return false;
+        }
+        const has = (key: keyof ClientEntry): boolean =>
+            Object.prototype.hasOwnProperty.call(clientEntry, key);
+        return has('dpiDevice') &&
+            has('ip') &&
+            has('ipMethod') &&
+            has('mac') &&
+            has('name') &&
+            has('nickName') &&
+            has('isOnline') &&
+            has('rssi') &&
+            has('vendor');
     }
 
     private createRouter = (url: string, deviceInfo: Device): AsusRouter => new AsusRouter(this.ax, url, deviceInfo.mac, this.options.username, this.options.password, deviceInfo);

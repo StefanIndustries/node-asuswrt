@@ -6,7 +6,7 @@ export function wollistTransformer(wollist: Wollist): AsusWakeOnLanDevice[] {
     const wollistUnsplitted = wollist.wollist;
     const wollistSplitted = wollistUnsplitted.split('&#60');
     if (wollistSplitted.length > 0) {
-        wollistSplitted.forEach((item: any) => {
+        wollistSplitted.forEach((item) => {
             if (item.indexOf('&#62') > 0) {
                 const splittedItem = item.split('&#62');
                 wolClients.push({

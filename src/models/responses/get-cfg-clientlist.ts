@@ -88,7 +88,7 @@ export interface Device {
     pap5g_ssid: string;
     pap6g_ssid: string;
     wired_port: WiredPort;
-    plc_status: any;
+    plc_status: unknown;
     band_num: string;
     tcode: string;
     misc_info: { [key: string]: string };
